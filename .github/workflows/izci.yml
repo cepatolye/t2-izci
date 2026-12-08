@@ -1,0 +1,46 @@
+name: T2 izci
+# GitHub'ın zamanlayıcısı güvenilmez; iş ~5 saat kendi içinde 10 dakikada bir döner,
+# sonra kendini yeniden başlatır. Durdurmak için: Actions > T2 izci > Disable workflow.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */4 * * *"
+concurrency:
+  group: izci
+  cancel-in-progress: false
+permissions:
+  contents: write
+  actions: write
+jobs:
+  adim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/cache@v4
+        with:
+          path: .t2_onbellek
+          key: t2-${{ github.run_id }}
+          restore-keys: t2-
+      - name: döngü
+        run: |
+          git config user.name cepatolye
+          git config user.email cepatolyeapp@users.noreply.github.com
+          bas=$(date +%s)
+          while [ $(( $(date +%s) - bas )) -lt 17400 ]; do
+            git pull -q --rebase origin main || true
+            python3 izci/calistir.py || true
+            git add -A izci/
+            if ! git diff --cached --quiet; then
+              git commit -qm "izci adım"
+              for i in 1 2 3; do git pull -q --rebase origin main && git push -q && break; sleep 5; done
+            fi
+            sleep 600
+          done
+      - name: yeniden başlat
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run izci.yml -R ${{ github.repository }} --ref main
