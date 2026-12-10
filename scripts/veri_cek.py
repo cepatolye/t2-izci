@@ -27,7 +27,7 @@ EKSIK = []
 
 
 def indir(url):
-    for k in range(10):
+    for k in range(14):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=60) as r:
@@ -136,7 +136,7 @@ def main():
             continue
         gunler = [x for x in gunler if x.weekday() != 5]  # cumartesi bos
         sonuc = {}
-        with cf.ThreadPoolExecutor(max_workers=8) as ex:
+        with cf.ThreadPoolExecutor(max_workers=3) as ex:
             for gun, d in ex.map(gun_cek, gunler):
                 sonuc[gun] = d
         n = ay_yaz(y, m, sonuc)
