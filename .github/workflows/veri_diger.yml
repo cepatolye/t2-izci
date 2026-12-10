@@ -1,0 +1,94 @@
+name: diger-veri-cek (gumus nasdaq dax)
+# XAGUSD, Nasdaq100 (USATECHIDXUSD), DAX (DEUIDXEUR) 1dk BID/ASK -> veri/
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/veri_diger.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: veri-diger
+  cancel-in-progress: false
+
+jobs:
+  cek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        sembol:
+          - ["XAGUSD", "5", "500"]
+          - ["USATECHIDXUSD", "3000", "60000"]
+          - ["DEUIDXEUR", "3000", "60000"]
+        aralik:
+          - ["2024-01", "2024-03"]
+          - ["2024-04", "2024-06"]
+          - ["2024-07", "2024-09"]
+          - ["2024-10", "2024-12"]
+          - ["2025-01", "2025-03"]
+          - ["2025-04", "2025-06"]
+          - ["2025-07", "2025-09"]
+          - ["2025-10", "2025-12"]
+          - ["2026-01", "2026-03"]
+          - ["2026-04", "2026-06"]
+          - ["2026-07", "2026-09"]
+          - ["2026-10", "2026-12"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Veriyi indir
+        env:
+          SYM: ${{ matrix.sembol[0] }}
+          FIYAT_MIN: ${{ matrix.sembol[1] }}
+          FIYAT_MAX: ${{ matrix.sembol[2] }}
+          AY_BAS: ${{ matrix.aralik[0] }}
+          AY_SON: ${{ matrix.aralik[1] }}
+        run: |
+          mkdir -p veri_diger
+          CIKTI=veri_diger python scripts/veri_cek.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diger-${{ matrix.sembol[0] }}-${{ matrix.aralik[0] }}
+          path: veri_diger/${{ matrix.sembol[0] }}_*
+          if-no-files-found: ignore
+
+  kaydet:
+    needs: cek
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: diger-*
+          path: gelen
+          merge-multiple: true
+      - name: Kaydet
+        run: |
+          mkdir -p veri_diger
+          if [ -d gelen ]; then cp -f gelen/*.csv.gz veri_diger/ 2>/dev/null || true; fi
+          ls veri_diger | wc -l
+          git config user.name "cepatolye"
+          git config user.email "cepatolye@users.noreply.github.com"
+          git add veri_diger
+          if git diff --cached --quiet; then
+            echo "degisiklik yok"
+          else
+            git commit -m "XAG / Nasdaq / DAX M1 veri"
+            for k in 1 2 3; do
+              git pull --rebase origin main && git push && break
+              sleep 5
+            done
+          fi
