@@ -1,11 +1,5 @@
 [
 {
-"id": "1798139571-60",
-"t": 1798139571,
-"b": "📌 T2 · Altın · BUY STOP 3690.29",
-"i": "Emri koy/güncelle: BUY STOP 3690.29 · SL 3667.40 (~23 $/0,01 lot) · TP yok"
-},
-{
 "id": "1798416586-60",
 "t": 1798416586,
 "b": "📌 T2 · Altın · SELL STOP 3567.94",
@@ -358,5 +352,11 @@
 "t": 1798707933,
 "b": "📌 T2 · Altın · SELL STOP 3509.18",
 "i": "Emri koy/güncelle: SELL STOP 3509.18 · SL 3538.80 (~30 $/0,01 lot) · TP yok"
+},
+{
+"id": "1798711552-60",
+"t": 1798711552,
+"b": "📌 T2 · Altın · SELL STOP 3509.18",
+"i": "Emri koy/güncelle: SELL STOP 3509.18 · SL 3539.01 (~30 $/0,01 lot) · TP yok"
 }
 ]
